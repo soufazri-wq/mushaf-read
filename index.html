@@ -922,6 +922,9 @@ function fitPage(){
   var avail = contentEl.clientHeight;
   if(!avail) avail = pageInner.clientHeight;
   if(!avail) avail = pageEl.clientHeight;
+  /* نسخة الويب: هامش علوي وسفلي حتى لا تُقصّ كتابة السطر الأول والأخير */
+  var fullAvail = avail;
+  avail = Math.max(200, avail - 34);
 
   var pageData = LINES[settings.page];
   var ls = (pageData && pageData.l) || [];
@@ -949,7 +952,8 @@ function fitPage(){
   contentEl.style.fontSize = fs + "px";
   contentEl.style.lineHeight = lh;
   contentEl.style.overflowY = "hidden";
-  contentEl.style.paddingBottom = "";
+  contentEl.style.paddingTop = "17px";
+  contentEl.style.paddingBottom = "17px";
   if(tight && document.fonts && document.fonts.check && document.fonts.check('1em "' + riwayaFontPrefix() + settings.page + '"')){
     var widest = 0;
     var runs = contentEl.querySelectorAll(".mline.ayah,.mline.bsm");
@@ -964,7 +968,7 @@ function fitPage(){
       contentEl.style.fontSize = fs + "px";
     }
   }
-  while(contentEl.scrollHeight > avail + 1 && fs > minFs){
+  while(contentEl.scrollHeight > fullAvail + 1 && fs > minFs){
     fs -= 0.5;
     contentEl.style.fontSize = fs + "px";
   }
