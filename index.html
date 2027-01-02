@@ -952,8 +952,7 @@ function fitPage(){
   contentEl.style.fontSize = fs + "px";
   contentEl.style.lineHeight = lh;
   contentEl.style.overflowY = "hidden";
-  contentEl.style.paddingTop = "17px";
-  contentEl.style.paddingBottom = "17px";
+  contentEl.style.paddingBottom = "";
   if(tight && document.fonts && document.fonts.check && document.fonts.check('1em "' + riwayaFontPrefix() + settings.page + '"')){
     var widest = 0;
     var runs = contentEl.querySelectorAll(".mline.ayah,.mline.bsm");
@@ -1419,6 +1418,14 @@ function flipPage(delta){
   if(wasLandscape){ settings.page = target; enterLandscape(); }
   else renderPage(target);
 }
+/* كشف محدود لشيفرة اختبار الحفظ والتقليب العمودي (hifz.js):
+   تقليب الصفحة ورسمها وإعداداتها، دون تغيير أي سلوك. */
+window.__mushafFlip = {
+  flipPage: flipPage,
+  renderPage: renderPage,
+  fitPage: fitPage,
+  settings: function(){ return settings; }
+};
 
 /* Single click on page -> menu. Long press -> tafsir. */
 var pressTimer = null;
@@ -2172,9 +2179,9 @@ handleOrientation();
   var style = document.createElement("style");
   style.textContent =
     "#hifzMenuTile .tileTxt{font-weight:700;}" +
-    "#hifzBar{position:fixed;left:6px;right:6px;top:0;z-index:60;display:none;" +
+    "#hifzBar{position:fixed;left:8px;right:8px;top:0;z-index:60;display:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;" +
     "background:rgba(20,16,8,.90);color:#fbf6e6;border:1px solid rgba(201,169,74,.75);border-radius:12px;" +
-    "padding:3px 6px;font-family:'Amiri',serif;box-shadow:0 4px 16px rgba(0,0,0,.4);" +
+    "padding:4px 7px;font-family:'Amiri',serif;box-shadow:0 4px 16px rgba(0,0,0,.4);" +
     "opacity:.84;transition:transform .38s ease,opacity .3s ease;will-change:transform;touch-action:none;}" +
     "#hifzBar.on{display:block;}" +
     "#hifzBar.touched{opacity:1;}" +
@@ -2184,22 +2191,20 @@ handleOrientation();
     "#hifzStatus.show{display:block;}" +
     "#hifzStatus.err{color:#ff9a8a;} #hifzStatus.ok{color:#9fe6a8;}" +
     "#hifzStatus.hafs{color:#8ecbff;}" +
-    "#hifzRow{display:flex;gap:5px;justify-content:space-between;flex-wrap:nowrap;align-items:center;}" +
+    "#hifzRow{display:flex;gap:4px;justify-content:space-between;flex-wrap:nowrap;align-items:center;}" +
     "#hifzRow button{background:#2a2012;color:#fbf6e6;border:1px solid #c9a94a;border-radius:999px;" +
-    "padding:3px 10px;font-family:'Amiri',serif;font-size:14px;line-height:1.5;cursor:pointer;white-space:nowrap;}" +
+    "padding:2px 9px;font-family:'Amiri',serif;font-size:13.5px;line-height:1.45;cursor:pointer;white-space:nowrap;flex:none;}" +
     "#hifzRow button.gold{background:#c9a94a;color:#201806;font-weight:700;}" +
-    "#hifzCount{font-size:12.5px;color:#e8d9ae;white-space:nowrap;}" +
-    "#hifzGrip{cursor:grab;color:#c9a94a;font-size:15px;padding:2px 1px;touch-action:none;user-select:none;}" +
+    "#hifzCount{font-size:12px;color:#e8d9ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}" +
+    "#hifzGrip{cursor:grab;color:#c9a94a;font-size:13px;padding:2px 0;touch-action:none;user-select:none;flex:none;}" +
     ".hw-hidden{color:transparent !important;}" +
-    ".hw-next{background:rgba(201,169,74,.28);border-radius:6px;}" +
+    ".hw-next{box-shadow:inset 0 -.09em 0 rgba(201,169,74,.9);}" +
     ".hw-ok{color:#177a2c !important;}" +
     "body.night .hw-ok{color:#5fd97a !important;}" +
     ".hw-hint{color:#c46a00 !important;}" +
     ".hw-hafs{color:#1565c0 !important;}" +
     "body.night .hw-hafs{color:#64b5f6 !important;}" +
     "body.night .hw-hint{color:#ffb04d !important;}" +
-    ".hw-next{animation:hifzPulse 1.1s ease-in-out infinite;}" +
-    "@keyframes hifzPulse{0%,100%{background:rgba(201,169,74,.16);}50%{background:rgba(201,169,74,.42);}}" +
     "#hifzMic{display:inline-block;width:9px;height:9px;flex:none;border-radius:50%;background:#7a6a3a;" +
     "vertical-align:middle;margin-inline-end:2px;transition:transform .09s linear,background .09s;}" +
     "#hifzMic.live{background:#5fd97a;}" +
@@ -2218,7 +2223,6 @@ handleOrientation();
     "body.night.hifz-active #pageContent .hw-hafs{color:#64b5f6 !important;}" +
     "body.hifz-active #pageContent .hw-marker{color:#8a6d1f !important;}" +
     "body.night.hifz-active #pageContent .hw-marker{color:#c9a94a !important;}" +
-    "body.hifz-active:not(.hifz-done) .suraName{color:transparent !important;}" +
     "body.hifz-active:not(.hifz-bsm-shown) .mline.bsm span{color:transparent !important;}" +
     "#menuGrid .tile.hifzOn{background:#241b0d;color:#e8c96a;}" +
     ".hw-marker{color:#8a6d1f !important;}" +
@@ -2241,24 +2245,54 @@ handleOrientation();
     ".divLegend b{font-weight:700;position:relative;z-index:0;padding:0 .22em;}" +
     "body:not(.div-off) .divLegend b{color:#fff !important;}" +
     "body:not(.div-off) .divLegend b::before{content:'';position:absolute;left:50%;top:50%;width:1.55em;height:1.55em;transform:translate(-50%,-50%);border-radius:50%;background:var(--divfill);z-index:-1;}" +
-    /* بطاقات التقسيم الأصلية في البرنامج (#rubLabel عموديًا و
-       .landRubLabel أفقيًا، من RUB_DATA) حُذف عرضها بطلب جلال حتى
-       لا تتكرر مع شارتنا؛ بطاقة السجدة الأصلية باقية كما هي. */
-    "#rubLabel,.landRubLabel{display:none !important;}" +
+    /* بطاقات التقسيم والسجدة الأصلية في البرنامج (#rubLabel و
+       #sajdaLabel عموديًا و.landRubLabel و.landSajdaLabel أفقيًا)
+       حُذف عرضها بطلب سفيان حتى لا تتكرر مع شارتنا؛ السجدة صارت
+       شارة صغيرة كشارة الثمن بدل بطاقتها القديمة وسط الصفحة. */
+    "#rubLabel,.landRubLabel,#sajdaLabel,.landSajdaLabel{display:none !important;}" +
+    "#divBadge .div-sajda{--divfill:#2e7d32;}" +
+    "body.night #divBadge .div-sajda{--divfill:#43a047;}" +
     /* شارة صغيرة عند ظهور صفحة فيها موضع تقسيم تخبر بنوعه فقط دون
        أرقام، تظهر ثواني ثم تختفي حتى لا تغطي الكتابة. */
-    "#divBadge{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:61;max-width:94vw;pointer-events:none;opacity:0;transition:opacity .35s ease;font-family:'Amiri',serif;}" +
+    "#divBadge{position:fixed;left:50%;top:54px;transform:translateX(-50%);z-index:61;max-width:94vw;pointer-events:none;opacity:0;transition:opacity .35s ease;font-family:'Amiri',serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;}" +
     "body.hifz-active #divBadge{top:46px;}" +
     "#divBadge.show{opacity:1;}" +
     "#divBadge .divPill{display:inline-block;margin:2px;padding:1px 12px 3px;border-radius:999px;background:rgba(20,16,8,.92);color:#fbf6e6;border:1px solid #c9a94a;font-size:15px;line-height:1.5;box-shadow:0 3px 12px rgba(0,0,0,.35);white-space:nowrap;}" +
     "#divBadge .divDot{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--divfill,#c9a94a);margin-inline-end:.35em;vertical-align:middle;}" +
     "@media (orientation:landscape){#divBadge{top:auto;bottom:56px;}body.hifz-active #divBadge{top:auto;bottom:56px;}}" +
+    /* بطاقة الاستعاذة صارت في منتصف الشاشة بطلب سفيان، فلا تزاحم
+       شارة التقسيم والسجدة في الأعلى ولا تحتاج إزاحة. */
     /* مصفوفة القائمة (hifz18): عموديًا 5 صفوف في 3 عناصر كما هي،
        وأفقيًا تتبدل إلى 3 صفوف في كل صف 5 عناصر بنفس الترتيب حتى
        لا تغطي القائمة كل الشاشة عند قلب الهاتف. */
     "@media (orientation:landscape){#menuGrid{grid-template-columns:repeat(5,1fr);}" +
     "#menuGrid .tile{padding:9px 4px;font-size:.9rem;gap:4px;}" +
-    "#menuGrid .tile .tileTxt{white-space:nowrap;}}";
+    "#menuGrid .tile .tileTxt{white-space:nowrap;}}" +
+    /* تقليب الصفحات عموديًا كما في فيديو سفيان: الصفحة الحالية
+       تنزاح مع الإصبع والمجاورة تظهر بجانبها بحافة وظل. */
+    /* مقاس الكتابة واحد أثناء التقليب وبعد الاستقرار (طلب سفيان
+       2 يناير 2027): منع تضخيم نص WebView التلقائي في الصفحتين،
+       ولوحة المجاورة بأبعاد الصفحة المستقرة نفسها حرفيًا. */
+    "#pageContent,#flipAdj .flipContent{-webkit-text-size-adjust:100%;text-size-adjust:100%;}" +
+    "#flipAdj{position:fixed;left:0;top:0;z-index:5;background:var(--paper);color:var(--ink);overflow:hidden;pointer-events:none;box-sizing:border-box;}" +
+    "#flipAdj .flipInner{position:relative;height:100%;display:flex;flex-direction:column;padding:6px 6px 8px;box-sizing:border-box;}" +
+    "#flipAdj .flipContent{flex:none;overflow:hidden;direction:rtl;text-align:justify;text-align-last:center;line-height:2.1;font-family:'Amiri Quran','Amiri','Traditional Arabic',serif;}" +
+    "#flipAdj .flipFooter{flex-shrink:0;margin-top:4px;}" +
+    "#flipAdj .flipContent.tight{display:flex;flex-direction:column;justify-content:center;}" +
+    "#flipAdj.edge-next{box-shadow:16px 0 26px rgba(60,40,5,.30);border-right:1px solid rgba(138,109,31,.55);}" +
+    "#flipAdj.edge-prev{box-shadow:-16px 0 26px rgba(60,40,5,.30);border-left:1px solid rgba(138,109,31,.55);}" +
+    "body.flip-dragging #topBar,body.flip-dragging #bottomBar,body.flip-dragging #menuFab,body.flip-dragging #playerBar,body.flip-dragging #divBadge,body.flip-dragging #sajdaBadge,body.flip-dragging #istiadhaBadge{opacity:0 !important;pointer-events:none !important;}" +
+    "#page.flip-anim{transition:transform .30s cubic-bezier(.22,.61,.36,1);}" +
+    "#flipAdj.flip-anim{transition:transform .30s cubic-bezier(.22,.61,.36,1);}" +
+    "#flipAdj.flip-hifz .flipContent .mline.ayah{color:transparent !important;}" +
+    "#flipAdj.flip-hifz .suraBanner{opacity:.18;}" +
+    /* زر القائمة الدائري (طلب سفيان 2 يناير 2027): أصغر وشفاف
+       فوق زخرفة إطار اسم السورة لا فوق الكتابة، ويخفت وحده بعد
+       ثوانٍ في القراءة ويظهر عند لمس الصفحة؛ ولمس الصفحة نفسها
+       يفتح القائمة أصلًا في البرنامج. */
+    "#menuFab{width:34px;height:34px;top:calc(6px + env(safe-area-inset-top,0px));inset-inline-start:6px;font-size:.95rem;background:rgba(20,16,8,.42);opacity:.75;transition:opacity .4s ease;-webkit-text-size-adjust:100%;text-size-adjust:100%;}" +
+    "#menuFab.fab-idle{opacity:.16;}" +
+    "body.night #menuFab{background:rgba(10,8,4,.5);}";
   document.head.appendChild(style);
 
   // اختبار الحفظ والوضع الليلي وحول المصحف عناصر في شبكة القائمة
@@ -2743,7 +2777,7 @@ handleOrientation();
   function updateCount() {
     var t = current + "/" + words.length +
       " ✗" + errors + " 💡" + hints +
-      (distinguish ? " ح" + hafsHits.length : "");
+      (distinguish && hafsHits.length ? " ح" + hafsHits.length : "");
     countEl.title = "التقدم " + current + "/" + words.length +
       " • أخطاء " + errors + " • تلميحات " + hints +
       (distinguish ? " • مواضع الرواية الأخرى " + hafsHits.length : "");
@@ -2778,7 +2812,7 @@ handleOrientation();
     if (!r) { if (force) placeBar(bottomY()); return; }
     var curY = barY == null ? bottomY() : barY;
     var overlaps = curY < r.bottom + 12 && curY + bh > r.top - 12;
-    if (force || overlaps) {
+    if (force || overlaps || barY == null) {
       var target = (r.top + r.bottom) / 2 > vh / 2 ? topY() : bottomY();
       if (target < r.bottom + 12 && target + bh > r.top - 12)
         target = target === topY() ? bottomY() : topY();
@@ -2786,10 +2820,16 @@ handleOrientation();
     }
     lastWordTop = r.top;
   }
+  var posForce = false;
   function queuePosition(force) {
+    if (force) posForce = true;
     if (posQueued) return;
     posQueued = true;
-    requestAnimationFrame(function () { posQueued = false; positionBar(force); });
+    requestAnimationFrame(function () {
+      posQueued = false;
+      var f = posForce; posForce = false;
+      positionBar(f);
+    });
   }
   // Drag the strip anywhere by its grip (or any non-button part).
   var drag = null;
@@ -2843,6 +2883,17 @@ handleOrientation();
       contentEl.scrollTop += (r.top + r.bottom) / 2 - (cr.top + cr.bottom) / 2;
     }
   }
+  /* مقاس صفحة القراءة الأصلي: دالة fitPage في البرنامج مكشوفة عبر
+     __mushafFlip. قبل كشفها كان فحص window.fitPage يفشل دائمًا،
+     فيُحسب الحفظ بارتفاع أسطر مضغوط ويبقى بعد الخروج منه فتظهر
+     الصفحة مقصوصة الأطراف وبفراغ أسفلها (لقطة سفيان 2 يناير). */
+  function readingFit() {
+    if (window.__mushafFlip && typeof __mushafFlip.fitPage === "function") {
+      __mushafFlip.fitPage(); return true;
+    }
+    if (typeof window.fitPage === "function") { window.fitPage(); return true; }
+    return false;
+  }
   function applyHifzFit() {
     if (!active) return;
     var land = window.innerWidth > window.innerHeight;
@@ -2872,10 +2923,16 @@ handleOrientation();
       // دالة fitPage الأصلية نفسها بدل إعادة حسابها هنا؛ فإعادة الحساب
       // كانت تختلف عنها في الصفحتين الأوليين (ضبط أوسع سطر) وعند
       // تجاوز الارتفاع (تصغير تدريجي)، فظهر اختلاف العرض عموديًا أيضًا
-      if (typeof window.fitPage === "function") {
-        contentEl.style.overflowY = "hidden";
-        contentEl.scrollTop = 0;
-        window.fitPage();
+      contentEl.style.overflowY = "hidden";
+      contentEl.scrollTop = 0;
+      if (readingFit()) {
+        // شريط الحفظ أسفل الشاشة: ضغط ارتفاع الأسطر قليلًا حتى
+        // ينتهي آخر سطر فوق الشريط فلا يغطي علامة أو كلمة،
+        // وبنفس مقاس خط القراءة دون تمديد
+        var lhNow = parseFloat(contentEl.style.lineHeight);
+        var availH = contentEl.clientHeight || window.innerHeight;
+        if (isFinite(lhNow) && availH > 300)
+          contentEl.style.lineHeight = lhNow * (availH - 118) / availH;
         queuePosition(true);
         return;
       }
@@ -3075,24 +3132,53 @@ handleOrientation();
   }
   var DIV_LABEL = {
     hizb: "بداية الحزب", rub: "ربع الحزب", half: "نصف الحزب",
-    threeq: "ثلاثة أرباع الحزب", thumn: "ثمن الحزب"
+    threeq: "ثلاثة أرباع الحزب", thumn: "ثمن الحزب",
+    sajda: "۩ موضع سجدة"
   };
+  /* مواضع السجدة من بيانات البرنامج نفسه: علامة ۩ في نص كل آية
+     (pages.js) تعطي 15 موضعًا وهي مواضع حفص في المصحف المدني:
+     7:206 و13:15 و16:50 و17:109 و19:58 و22:18 و22:77 و25:60
+     و27:26 و32:15 و38:24 و41:38 و53:62 و84:21 و96:19.
+     ورش على مذهب مالك 11 موضعًا فقط، بلا سجدة الحج الثانية
+     (22:77) وبلا سجدات المفصّل الثلاث (53:62 و84:21 و96:19)،
+     وهي قائمة SAJDA_PAGES القديمة نفسها. النظام القديم كان يطبّق
+     قائمة ورش على الروايتين ويعرض بطاقة «سجدة» وسط الصفحة؛
+     الآن الشارة كشارة الثمن وبمواضع كل رواية. علامة السجدة داخل
+     نص الصفحة من خطها لا تُمسّ. */
+  var SAJDA_WARSH_EXCLUDE = { "22:77": 1, "53:62": 1, "84:21": 1, "96:19": 1 };
+  var SAJDA_BY_PAGE = {};
+  (function () {
+    for (var pg = 1; pg <= 604; pg++) {
+      var list = PAGES[pg] || PAGES[String(pg)] || [];
+      list.forEach(function (ay) {
+        if (ay.t && ay.t.indexOf("۩") !== -1) {
+          (SAJDA_BY_PAGE[pg] = SAJDA_BY_PAGE[pg] || []).push(ay.s + ":" + ay.a);
+        }
+      });
+    }
+  })();
+  function sajdaOnPage(pg) {
+    var refs = SAJDA_BY_PAGE[pg] || [];
+    return refs.some(function (ref) {
+      return riwaya === "hafs" || !SAJDA_WARSH_EXCLUDE[ref];
+    });
+  }
   var divBadgeEl = document.createElement("div");
   divBadgeEl.id = "divBadge";
   document.body.appendChild(divBadgeEl);
   var divBadgeTimer = 0, divBadgeKey = "";
   function updateDivBadge() {
     if (!divBadgeEl) return;
-    if (!divColor) {
-      divBadgeEl.classList.remove("show"); divBadgeKey = ""; return;
-    }
     var pg = currentPage();
     var list = PAGES[pg] || PAGES[String(pg)] || [];
     var items = [];
-    list.forEach(function (ay) {
+    if (divColor) list.forEach(function (ay) {
       var k = divKind(ay.s, ay.a);
       if (k) items.push({ k: k, s: ay.s, a: ay.a });
     });
+    /* شارة السجدة مستقلة عن مفتاح تلوين التقسيمات: تظهر ولو
+       أطفأه المستخدم، بجانب شارة التقسيم إن اجتمعتا في صفحة. */
+    if (sajdaOnPage(pg)) items.push({ k: "sajda", s: 0, a: 0 });
     var key = riwaya + ":" + pg + ":" +
       items.map(function (i) { return i.k + i.s + ":" + i.a; }).join(",");
     if (key === divBadgeKey) return;
@@ -3553,7 +3639,7 @@ handleOrientation();
     applyHifzFit();
     queuePosition(true);
     wakeBar();
-    setStatus("الكلمات مخفية والأرقام ظاهرة — اضغط «ابدأ» واقرأ. الضغط على آية يبدأ منها، واسحب البطاقة من ⠿ لنقلها", "");
+    setStatus("الكلمات مخفية — اضغط «ابدأ» واقرأ من حفظك", "");
   }
   function exit() {
     stopListening();
@@ -3562,15 +3648,25 @@ handleOrientation();
     document.body.classList.remove("hifz-active", "hifz-done", "hifz-bsm-shown", "hifz-land");
     contentEl.style.overflowY = "";
     contentEl.scrollTop = 0;
+    // إزالة كل آثار الاختبار عن الكلمات حتى تعود الصفحة سوداء كما كانت
+    contentEl.querySelectorAll(".hw-ok,.hw-hint,.hw-hafs,.hw-next,.hw-hidden")
+      .forEach(function (el) {
+        el.classList.remove("hw-ok", "hw-hint", "hw-hafs", "hw-next", "hw-hidden");
+      });
+    lastNextEl = null;
     var tb = document.getElementById("topBar");
     var bb = document.getElementById("bottomBar");
-    if (tb) tb.style.display = (savedBarDisplay && savedBarDisplay[0]) || "flex";
-    if (bb) bb.style.display = (savedBarDisplay && savedBarDisplay[1]) || "flex";
+    if (tb) tb.style.display = savedBarDisplay ? savedBarDisplay[0] : "";
+    if (bb) bb.style.display = savedBarDisplay ? savedBarDisplay[1] : "";
     if (btnLbl) btnLbl.textContent = "اختبار الحفظ";
     if (btn) btn.classList.remove("hifzOn");
-    // إعادة عرض الصفحة العادي تمامًا بعد الاختبار (خاصة بعد قلب الهاتف)
-    if (window.innerWidth <= window.innerHeight &&
-        typeof window.fitPage === "function") window.fitPage();
+    // إعادة مقاس صفحة القراءة الأصلي تمامًا بعد الاختبار: خطها
+    // وارتفاع أسطرها كما قبل الدخول، بلا قص أطراف ولا فراغ زائد
+    if (window.innerWidth <= window.innerHeight) {
+      readingFit();
+      requestAnimationFrame(readingFit);
+      setTimeout(readingFit, 80);
+    }
     // restore original glyph text
     contentEl.querySelectorAll(".mseg[data-s][data-a]").forEach(function (seg) {
       seg.textContent = seg.textContent;
@@ -3694,60 +3790,76 @@ handleOrientation();
   });
   observer.observe(contentEl, { childList: true });
 
-  /* ---------- شارة الاستعاذة عند فتح البرنامج (hifz22) ----------
-     كانت بطاقة كبيرة في hifz20 ثم صفحة فتح مصورة في hifz21 لم
-     تعجب جلال، فأُلغيت الصورة وصُغّرت البطاقة إلى شارة صغيرة
-     كشارة مواضع التقسيم (الربع/الثمن/الحزب) في الشكل والموضع:
-     أعلى الصفحة عموديًا وأسفلها أفقيًا، تظهر عند الفتح مرة واحدة
-     وتختفي وحدها بعد نحو أربع ثوانٍ ونصف أو بالضغط عليها، دون
-     تغطية الكتابة أو إعاقة القراءة، وتتبع الوضع الليلي. */
+  /* زر القائمة يخفت وحده أثناء القراءة حتى لا يغطي الكتابة،
+     ويظهر عند لمس الصفحة أو تقليبها. */
+  (function () {
+    var fab = document.getElementById("menuFab");
+    if (!fab) return;
+    var fabTimer = 0;
+    function wakeFab() {
+      fab.classList.remove("fab-idle");
+      clearTimeout(fabTimer);
+      fabTimer = setTimeout(function () { fab.classList.add("fab-idle"); }, 3000);
+    }
+    document.addEventListener("pointerdown", wakeFab, true);
+    wakeFab();
+  })();
+
+  /* ---------- بطاقة الاستعاذة عند فتح البرنامج ----------
+     كانت شارة صغيرة أعلى الصفحة (hifz22)، فظهرت على هاتف سفيان
+     ضخمة تغطي البسملة وأول سطرين، فطلب في 2 يناير 2027 بطاقة
+     في منتصف الشاشة: «لا تنسى» سطرًا أول والاستعاذة سطرًا ثانيًا.
+     تظهر عند الفتح مرة واحدة وتختفي وحدها أو عند أول لمس. */
   function showIstiadhaBadge() {
     if (document.getElementById("istiadhaBadge")) return;
     var st = document.createElement("style");
     st.textContent =
-      "#istiadhaBadge{position:fixed;left:50%;top:54px;" +
-      "transform:translateX(-50%) translateY(-6px);z-index:62;" +
-      "max-width:94vw;opacity:0;transition:opacity .35s ease,transform .35s ease;" +
-      "font-family:'Amiri',serif;direction:rtl;text-align:center;cursor:pointer;}" +
-      "body.hifz-active #istiadhaBadge{top:46px;}" +
-      "#istiadhaBadge.show{opacity:1;transform:translateX(-50%);}" +
-      "#istiadhaBadge .istPill{display:inline-block;padding:1px 14px 4px;" +
-      "border-radius:999px;background:rgba(20,16,8,.92);color:#fbf6e6;" +
-      "border:1px solid #c9a94a;font-size:17px;line-height:1.6;" +
-      "box-shadow:0 3px 12px rgba(0,0,0,.35);}" +
-      "#istiadhaBadge .istDot{display:inline-block;width:.62em;height:.62em;" +
-      "border-radius:50%;background:#2e8b47;margin-inline-end:.4em;" +
-      "vertical-align:middle;}" +
-      "#istiadhaBadge b{color:#e6c77e;font-weight:700;}" +
-      "body.night #istiadhaBadge .istPill{background:rgba(10,8,4,.94);" +
-      "border-color:#8a6d2f;}" +
-      "@media (orientation:landscape){#istiadhaBadge{top:auto;bottom:56px;}" +
-      "body.hifz-active #istiadhaBadge{top:auto;bottom:56px;}}";
+      /* بطاقة في منتصف الشاشة بطلب سفيان (2 يناير 2027): «لا تنسى»
+         سطرًا أول والاستعاذة سطرًا ثانيًا، بحجم متناسق لا ضخم،
+         تختفي وحدها بعد نحو أربع ثوانٍ ونصف أو عند أول لمس،
+         ولا تمنع التقليب (لا تلتقط اللمس أصلًا). */
+      "#istiadhaBadge{position:fixed;left:50%;top:50%;z-index:62;" +
+      "transform:translate(-50%,-50%) scale(.96);max-width:min(88vw,430px);" +
+      "opacity:0;transition:opacity .35s ease,transform .35s ease;" +
+      "font-family:'Amiri',serif;direction:rtl;text-align:center;" +
+      "pointer-events:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}" +
+      "#istiadhaBadge.show{opacity:1;transform:translate(-50%,-50%) scale(1);}" +
+      "#istiadhaBadge .istCard{display:block;padding:16px 34px 18px;" +
+      "border-radius:20px;background:rgba(20,16,8,.93);color:#fbf6e6;" +
+      "border:1px solid #c9a94a;box-shadow:0 10px 34px rgba(0,0,0,.45);}" +
+      "#istiadhaBadge .istTop{display:block;font-size:min(22px,4.8vw);line-height:1.5;" +
+      "color:#e6c77e;font-weight:700;margin-bottom:3px;}" +
+      "#istiadhaBadge .istMain{display:block;font-size:min(34px,7vw);line-height:1.55;" +
+      "white-space:nowrap;}" +
+      "body.night #istiadhaBadge .istCard{background:rgba(10,8,4,.95);" +
+      "border-color:#8a6d2f;}";
     document.head.appendChild(st);
     var badge = document.createElement("div");
     badge.id = "istiadhaBadge";
     badge.setAttribute("role", "status");
     badge.setAttribute("aria-label",
-      "لا تنسى قول: أعوذ بالله من الشيطان الرجيم");
-    var pill = document.createElement("span");
-    pill.className = "istPill";
-    var dot = document.createElement("span");
-    dot.className = "istDot";
-    var small = document.createElement("b");
-    small.textContent = "لا تنسى قول: ";
-    pill.appendChild(dot); pill.appendChild(small);
-    pill.appendChild(document.createTextNode(
-      "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ"));
-    badge.appendChild(pill);
+      "لا تنسى: أعوذ بالله من الشيطان الرجيم");
+    var card = document.createElement("span");
+    card.className = "istCard";
+    var top = document.createElement("span");
+    top.className = "istTop";
+    top.textContent = "لا تنسى";
+    var main = document.createElement("span");
+    main.className = "istMain";
+    main.textContent = "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ";
+    card.appendChild(top); card.appendChild(main);
+    badge.appendChild(card);
     document.body.appendChild(badge);
     var closed = false, timer = null;
     function close() {
       if (closed) return; closed = true;
       if (timer) clearTimeout(timer);
+      document.removeEventListener("pointerdown", close, true);
       badge.classList.remove("show");
       setTimeout(function () { badge.remove(); st.remove(); }, 380);
     }
-    badge.addEventListener("click", close);
+    // أول لمس يخفيها دون أن يمنع التقليب أو أي فعل آخر
+    document.addEventListener("pointerdown", close, true);
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { badge.classList.add("show"); });
     });
@@ -3764,7 +3876,7 @@ handleOrientation();
      (نسخة ويب) يبقى فتح الرابط كما كان.
      فحص التحديث الأصلي في البرنامج كان يشير إلى مستودع نسخة ورش
      المنفصلة فعُطّل حتى لا ينزّل المستخدم برنامجًا بحزمة مختلفة. */
-  var APP_VERSION_CODE = 45, APP_VERSION_NAME = "1.2.1";
+  var APP_VERSION_CODE = 50, APP_VERSION_NAME = "1.2.3"; /* تجريبية سفيان وحده فوق إصلاح التقليب: استعاذة في المنتصف وزر قائمة لا يغطي وترتيب شاشة الحفظ وعودة مقاس القراءة بعد الخروج، لا تُنشر */
   var UPDATE_URL = ""; /* نسخة الويب: لا فحص تحديث APK */ /* النسخة العامة 1.2.0: فحص التحديثات مفعّل كما في الأصلي */
   var updateBusy = false;
   function fetchUpdate(cb) {
@@ -4383,6 +4495,267 @@ handleOrientation();
     }
 
   }
+
+  /* ---------- تقليب الصفحات عموديًا كما في فيديو سفيان ----------
+     السحب يمينًا (للأمام في المصحف العربي) يزيح الصفحة الحالية مع
+     الإصبع وتظهر التالية بجانبها من اليسار بحافة فاصلة وظل خفيف،
+     والسحب يسارًا يعكس ذلك مع السابقة. عند الإفلات: إن تجاوز
+     السحب حدًا أو كان سريعًا أكملت الحركة واستقرت الصفحة الجديدة
+     عبر flipPage الأصلية (فيعيد اختبار الحفظ بناءه والشارات
+     تحديثها كما كان)، وإلا عادت الحالية لمكانها. الوضع الأفقي
+     يبقى بتمريره الأصلي دون تغيير. */
+  (function initPortraitFlip() {
+    var pageEl = document.getElementById("page");
+    if (!pageEl) return;
+    var drag = null;      // {x0,y0,t0,dx,dir,locked,adj,target,moves:[]}
+    var animating = false;
+    var suppressClickUntil = 0;
+
+    function portrait() { return window.innerWidth <= window.innerHeight; }
+    function overlayOpen() {
+      var m = document.getElementById("menuOverlay");
+      var t = document.getElementById("tafsirOverlay");
+      return (m && m.classList.contains("open")) ||
+             (t && t.classList.contains("open"));
+    }
+    function fontPrefix() { return riwaya === "hafs" ? "MushafH" : "MushafP"; }
+    function pageFont(pg) {
+      if (typeof mushafFontForPage === "function") return mushafFontForPage(pg);
+      return "'" + fontPrefix() + pg + "','Amiri Quran','Amiri','Traditional Arabic',serif";
+    }
+    function preloadFont(pg) {
+      try {
+        if (document.fonts && document.fonts.load)
+          document.fonts.load('1em "' + fontPrefix() + pg + '"');
+      } catch (e) {}
+    }
+    // بناء HTML الصفحة المجاورة بنفس منطق renderPage الأصلي،
+    // وقياس خطها بمعادلة fitPage نفسها حتى تستقر بلا قفزة.
+    function adjacentHtml(pg) {
+      var lines = (window.QURAN_LINES || {})[pg] ||
+                  (window.QURAN_LINES || {})[String(pg)] || {};
+      var ls = lines.l || [];
+      var list = PAGES[pg] || PAGES[String(pg)] || [];
+      var html = "";
+      var pf = pageFont(pg);
+      var bsmFont = "'MushafBSML','Amiri Quran','Amiri','Traditional Arabic',serif";
+      if (!ls.length) {
+        list.forEach(function (ay) {
+          html += "<span class='ayah mseg' data-s='" + ay.s + "' data-a='" + ay.a + "'>" +
+                  ay.t.replace(/^\ufeff/, "").trim() + "</span>";
+        });
+      } else {
+        ls.forEach(function (L) {
+          if (L.t === "sura") {
+            html += "<div class='mline sura'><div class='suraBanner'><span class='suraName'>" +
+                    L.g + "</span></div></div>";
+          } else if (L.t === "bsm") {
+            html += "<div class='mline bsm' style=\"font-family:" + bsmFont + ";\"><span>" + L.g + "</span></div>";
+          } else {
+            html += "<div class='mline ayah' style=\"font-family:" + pf + ";\">";
+            (L.parts || []).forEach(function (seg) {
+              html += "<span class='ayah mseg' data-s='" + seg.s + "' data-a='" + seg.a + "'>" + seg.g + "</span>";
+            });
+            html += "</div>";
+          }
+        });
+      }
+      return { html: html, lines: lines, ls: ls };
+    }
+    function fitAdjacent(el, pg, data) {
+      var cw = contentEl.clientWidth || window.innerWidth;
+      var avail = contentEl.clientHeight || window.innerHeight;
+      var tight = (pg === 1 || pg === 2);
+      el.classList.toggle("tight", tight);
+      var maxW = 0;
+      data.ls.forEach(function (L) { if (L.t === "ayah" && L.w > maxW) maxW = L.w; });
+      var n = data.ls.length || 1;
+      var lhBase = data.lines.h || 1.5;
+      var lhTight = 1.35;
+      var fsW = maxW > 0 ? (cw * 2048) / maxW * (tight ? 0.90 : 0.97) : Infinity;
+      var fsH = avail / (n * (tight ? lhTight : lhBase));
+      var fill = Math.min(fsW, fsH);
+      var zoom = 1;
+      try { zoom = ((window.__mushafFlip && __mushafFlip.settings().fontSize) || 26) / 26; } catch (e) {}
+      if (!isFinite(fill)) fill = 26;
+      var fs = zoom < 1 ? fill * zoom : fill;
+      if (fs < 10) fs = 10;
+      var lh = tight ? lhTight : lhBase;
+      if (zoom >= 1 && !tight) lh = Math.max(lhBase, avail / (n * fs));
+      el.style.fontSize = fs + "px";
+      el.style.lineHeight = lh;
+      /* نفس خطوات fitPage الأصلية الأخيرة حرفيًا: ضبط أوسع سطر
+         في الصفحتين الأوليين، والتصغير التدريجي عند تجاوز الارتفاع.
+         غيابهما كان يجعل المجاورة أكبر ثم تصغر عند الاستقرار. */
+      if (tight && document.fonts && document.fonts.check &&
+          document.fonts.check('1em "' + fontPrefix() + pg + '"')) {
+        var widest = 0;
+        var runs = el.querySelectorAll(".mline.ayah,.mline.bsm");
+        for (var m = 0; m < runs.length; m++) {
+          var rng = document.createRange();
+          rng.selectNodeContents(runs[m]);
+          var rw = rng.getBoundingClientRect().width;
+          if (rw > widest) widest = rw;
+        }
+        if (widest > 0 && Math.abs(widest - cw * 0.84) > 1) {
+          fs = Math.max(10, fs * (cw * 0.90) / widest);
+          el.style.fontSize = fs + "px";
+        }
+      }
+      while (el.scrollHeight > avail + 1 && fs > 10) {
+        fs -= 0.5;
+        el.style.fontSize = fs + "px";
+      }
+    }
+    function buildAdjacent(dir) {
+      var cur = currentPage();
+      var target = cur + dir;
+      if (target < 1 || target > 604) return null;
+      preloadFont(target);
+      var data = adjacentHtml(target);
+      var panel = document.createElement("div");
+      panel.id = "flipAdj";
+      panel.className = dir > 0 ? "edge-next" : "edge-prev";
+      if (active) panel.classList.add("flip-hifz");
+      var inner = document.createElement("div");
+      inner.className = "flipInner";
+      var content = document.createElement("div");
+      content.className = "flipContent";
+      content.innerHTML = data.html;
+      inner.appendChild(content);
+      /* فراغ تذييل الصفحة المستقرة نفسه، حتى يكون ارتفاع المحتوى
+         وموضع أول سطر وآخره مطابقين عند الاستقرار تمامًا */
+      var footer = document.createElement("div");
+      footer.className = "flipFooter";
+      var pf = document.getElementById("pageFooter");
+      footer.style.height = (pf ? pf.offsetHeight : 0) + "px";
+      inner.appendChild(footer);
+      panel.appendChild(inner);
+      /* أبعاد اللوحة والمحتوى هي أبعاد الصفحة المستقرة نفسها
+         بالبكسل، لا أبعاد نافذة قد تختلف عنها على الهاتف */
+      panel.style.width = pageEl.clientWidth + "px";
+      panel.style.height = pageEl.clientHeight + "px";
+      content.style.width = contentEl.clientWidth + "px";
+      content.style.height = contentEl.clientHeight + "px";
+      document.body.appendChild(panel);
+      fitAdjacent(content, target, data);
+      if (!active) colorizeDivisions(content, target);
+      return { panel: panel, target: target };
+    }
+    function place(dx) {
+      var W = window.innerWidth;
+      /* تجميد خط الصفحة الحالية بمقاسها المستقر طوال السحب، فلا
+         يعيد حدث تغيير مقاسٍ حسابه أكبر ثم يصغر عند الاستقرار */
+      if (drag && drag.frozenFs) {
+        if (contentEl.style.fontSize !== drag.frozenFs)
+          contentEl.style.fontSize = drag.frozenFs;
+        if (contentEl.style.lineHeight !== drag.frozenLh)
+          contentEl.style.lineHeight = drag.frozenLh;
+      }
+      pageEl.style.transform = "translate3d(" + dx + "px,0,0)";
+      if (drag && drag.adj) {
+        var ax = drag.dir > 0 ? dx - W : dx + W;
+        drag.adj.panel.style.transform = "translate3d(" + ax + "px,0,0)";
+      }
+    }
+    function cleanup() {
+      if (drag && drag.adj) drag.adj.panel.remove();
+      pageEl.classList.remove("flip-anim");
+      pageEl.style.transform = "";
+      document.body.classList.remove("flip-dragging");
+      drag = null;
+      animating = false;
+    }
+    function animateTo(dx, done) {
+      animating = true;
+      pageEl.classList.add("flip-anim");
+      if (drag && drag.adj) drag.adj.panel.classList.add("flip-anim");
+      requestAnimationFrame(function () {
+        place(dx);
+        setTimeout(done, 320);
+      });
+    }
+    document.addEventListener("touchstart", function (e) {
+      if (animating || drag || !portrait() || overlayOpen()) return;
+      if (e.touches.length !== 1) return;
+      var t = e.target;
+      if (!t || !t.closest || !t.closest("#page")) return;
+      if (t.closest("#hifzBar,button,input,select,textarea,a")) return;
+      var cur = currentPage();
+      preloadFont(cur + 1); preloadFont(cur - 1);
+      drag = {
+        x0: e.touches[0].clientX, y0: e.touches[0].clientY,
+        t0: performance.now(), dx: 0, dir: 0, locked: false,
+        adj: null, moves: [{ x: e.touches[0].clientX, t: performance.now() }]
+      };
+    }, { capture: true, passive: true });
+    document.addEventListener("touchmove", function (e) {
+      if (!drag || animating || e.touches.length !== 1) return;
+      var x = e.touches[0].clientX, y = e.touches[0].clientY;
+      var dx = x - drag.x0, dy = y - drag.y0;
+      if (!drag.locked) {
+        if (Math.abs(dx) < 12) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.25) { drag = null; return; }
+        drag.locked = true;
+        drag.frozenFs = contentEl.style.fontSize;
+        drag.frozenLh = contentEl.style.lineHeight;
+        document.body.classList.add("flip-dragging");
+      }
+      e.preventDefault();
+      var dir = dx > 0 ? 1 : -1;
+      if (dir !== drag.dir) {
+        if (drag.adj) { drag.adj.panel.remove(); drag.adj = null; }
+        drag.dir = dir;
+        drag.adj = buildAdjacent(dir);
+      }
+      // عند أول صفحة وآخرها لا تقليب لما لا يوجد: مقاومة خفيفة فقط
+      drag.dx = drag.adj ? dx : dx * 0.25;
+      drag.moves.push({ x: x, t: performance.now() });
+      if (drag.moves.length > 6) drag.moves.shift();
+      place(drag.dx);
+    }, { capture: true, passive: false });
+    function endDrag(e, cancelled) {
+      if (!drag || animating) return;
+      if (!drag.locked) { drag = null; return; }
+      // امنع قفزة السحب الأصلية ونقرة القائمة بعد تقليب حقيقي
+      e.stopPropagation();
+      e.preventDefault();
+      suppressClickUntil = performance.now() + 400;
+      var W = window.innerWidth;
+      var dx = drag.dx, dir = drag.dir, adj = drag.adj;
+      var now = performance.now();
+      var mv = drag.moves;
+      var vel = 0;
+      if (mv.length > 1) {
+        var first = mv[0], last = mv[mv.length - 1];
+        if (last.t > first.t) vel = (last.x - first.x) / (last.t - first.t);
+      }
+      /* حد سفيان (2 يناير 2027): تجاوز 40٪ من عرض الشاشة يكمل
+         التقليب، وأقل منه يعود لمكانه ولو كان السحب سريعًا */
+      var commit = !cancelled && adj && Math.abs(dx) > W * 0.40;
+      if (commit) {
+        animateTo(dir > 0 ? W : -W, function () {
+          var target = adj.target;
+          if (window.__mushafFlip && __mushafFlip.flipPage) __mushafFlip.flipPage(dir);
+          cleanup();
+        });
+      } else {
+        animateTo(0, cleanup);
+      }
+    }
+    document.addEventListener("touchend", function (e) { endDrag(e, false); },
+      { capture: true, passive: false });
+    document.addEventListener("touchcancel", function (e) { endDrag(e, true); },
+      { capture: true, passive: false });
+    document.addEventListener("click", function (e) {
+      if (performance.now() < suppressClickUntil &&
+          e.target && e.target.closest && e.target.closest("#page")) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+  })();
+
 })();
 </script>
 </body>
