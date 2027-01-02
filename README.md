@@ -6,7 +6,7 @@
 والعلامة والوضع الليلي والتفسيرات الخمسة والأدعية والأذكار واختبار
 الحفظ بالصوت (يحتاج متصفحًا يدعم التعرف الصوتي وإنترنت).
 
-الرابط: https://soufazri-wq.github.io/mushaf-read/
+الرابط: https://soufazri-wq.github.io/mushaf-read/?v=4
 وزرّها «القراءة المباشرة من الويب» في موقع برامج عزري سفيان:
 https://soufazri-wq.github.io/djlal-apps/
 
@@ -16,5 +16,7 @@ https://soufazri-wq.github.io/djlal-apps/
 ولا فحص تحديث APK. برنامج الهاتف على رابطه الدائم:
 https://github.com/soufazri-wq/mushaf-hifz/releases/latest/download/Mushaf-Warsh-Hifz.apk
 
-النشر: `python3 tools/publish.py` (يرفع ما عدا `tools/` إلى مستودع
+التوليد من شيفرة البرنامج المنشورة: `python3 tools/build_web.py` ثم النشر: `python3 tools/publish.py` (يرفع ما عدا `tools/` إلى مستودع
 `mushaf-read` ويفعّل GitHub Pages).
+
+في 2 يناير 2027 نُقلت تعديلات البرنامج 1.2.2 ثم إصلاح 1.2.3 إلى الويب: شارة السجدة (ورش 11 وحفص 15)، التقليب العمودي بحد 40٪، بطاقة الاستعاذة في المنتصف، زر قائمة صغير شفاف يخفت، شاشة حفظ مرتبة لا يغطي شريطها آخر سطر ولا مستطيل بيج فيها، واسم السورة يبقى مكتوبًا في إطارها أثناء الحفظ. الرابط صار ?v=4 وزر الموقع الرئيسي يشير إليه.

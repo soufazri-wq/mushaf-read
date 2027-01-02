@@ -3824,12 +3824,12 @@ handleOrientation();
       "font-family:'Amiri',serif;direction:rtl;text-align:center;" +
       "pointer-events:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;}" +
       "#istiadhaBadge.show{opacity:1;transform:translate(-50%,-50%) scale(1);}" +
-      "#istiadhaBadge .istCard{display:block;padding:16px 34px 18px;" +
+      "#istiadhaBadge .istCard{display:block;padding:13px 28px 15px;" +
       "border-radius:20px;background:rgba(20,16,8,.93);color:#fbf6e6;" +
       "border:1px solid #c9a94a;box-shadow:0 10px 34px rgba(0,0,0,.45);}" +
-      "#istiadhaBadge .istTop{display:block;font-size:min(22px,4.8vw);line-height:1.5;" +
+      "#istiadhaBadge .istTop{display:block;font-size:min(19px,4.2vw);line-height:1.5;" +
       "color:#e6c77e;font-weight:700;margin-bottom:3px;}" +
-      "#istiadhaBadge .istMain{display:block;font-size:min(34px,7vw);line-height:1.55;" +
+      "#istiadhaBadge .istMain{display:block;font-size:min(28px,5.8vw);line-height:1.55;" +
       "white-space:nowrap;}" +
       "body.night #istiadhaBadge .istCard{background:rgba(10,8,4,.95);" +
       "border-color:#8a6d2f;}";
@@ -3876,7 +3876,7 @@ handleOrientation();
      (نسخة ويب) يبقى فتح الرابط كما كان.
      فحص التحديث الأصلي في البرنامج كان يشير إلى مستودع نسخة ورش
      المنفصلة فعُطّل حتى لا ينزّل المستخدم برنامجًا بحزمة مختلفة. */
-  var APP_VERSION_CODE = 50, APP_VERSION_NAME = "1.2.3"; /* تجريبية سفيان وحده فوق إصلاح التقليب: استعاذة في المنتصف وزر قائمة لا يغطي وترتيب شاشة الحفظ وعودة مقاس القراءة بعد الخروج، لا تُنشر */
+  var APP_VERSION_CODE = 51, APP_VERSION_NAME = "1.2.4"; /* 1.2.4: تصغير بطاقة الاستعاذة قليلًا وخلفية المجاورة أثناء التقليب بلون المستخدم المختار */
   var UPDATE_URL = ""; /* نسخة الويب: لا فحص تحديث APK */ /* النسخة العامة 1.2.0: فحص التحديثات مفعّل كما في الأصلي */
   var updateBusy = false;
   function fetchUpdate(cb) {
@@ -4615,6 +4615,11 @@ handleOrientation();
       var data = adjacentHtml(target);
       var panel = document.createElement("div");
       panel.id = "flipAdj";
+      /* خلفية المجاورة هي خلفية الصفحة الحالية نفسها من أول لحظة
+         سحب: لون المستخدم المختار يُطبَّق inline على #page وحده
+         فكانت المجاورة تظهر كريمية ثم تتغير عند الاستقرار
+         (فيديو سفيان 2 يناير 2027)؛ والليلي كذلك */
+      try { panel.style.background = getComputedStyle(pageEl).backgroundColor; } catch (e) {}
       panel.className = dir > 0 ? "edge-next" : "edge-prev";
       if (active) panel.classList.add("flip-hifz");
       var inner = document.createElement("div");
